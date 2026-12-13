@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202832">
+  <title>Kanban — доска задач</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-main">
+        <div class="auth-brand">
+          <span class="brand-mark">K</span>
+          <span>Kanban</span>
+        </div>
+        <div class="auth-main-heading">
+          <h1 id="auth-heading">Вход в систему</h1>
+          <p id="auth-intro" class="muted">Введите email и пароль, чтобы открыть свои доски.</p>
+        </div>
+        <div class="auth-tabs">
+          <button class="tab active" id="show-login" type="button">Войти</button>
+          <button class="tab" id="show-register" type="button">Регистрация</button>
+        </div>
+        <form id="login-form" class="stack-form">
+          <label>Email<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Введите пароль"></label>
+          <button class="primary wide" type="submit">Войти</button>
+        </form>
+        <form id="register-form" class="stack-form hidden">
+          <label>Имя<input name="username" required minlength="2" maxlength="80" placeholder="Ваше имя"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Не менее 8 символов"></label>
+          <button class="primary wide" type="submit">Создать аккаунт</button>
+        </form>
+        <p id="auth-message" class="message" role="alert" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark small">K</span>
+        <span>Kanban</span>
+      </div>
+
+      <div class="sidebar-label">
+        <span>Мои доски</span>
+        <button id="new-board" class="icon-button add-board-button" title="Создать доску" type="button" aria-label="Создать доску">+</button>
+      </div>
+      <nav id="board-list" class="board-list"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="avatar" id="user-avatar">U</div>
+        <div class="user-meta"><strong id="user-name">Пользователь</strong><span id="user-email"></span></div>
+        <button id="logout" class="logout-button" title="Выйти" type="button" aria-label="Выйти">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="crumb"><span>Мои доски</span><span class="crumb-separator">/</span><b id="crumb-board">Доска</b></div>
+      </header>
+
+      <section id="empty-state" class="empty-state hidden">
+        <div class="empty-state-mark">＋</div>
+        <h2>Пока нет досок</h2>
+        <p>Создайте доску для проекта, добавьте задачи и пригласите коллег.</p>
+        <button class="primary" id="empty-create-board" type="button">Создать доску</button>
+      </section>
+
+      <section id="board-view" class="board-view hidden">
+        <div class="board-heading">
+          <div class="board-heading-copy">
+            <div class="board-title-row"><h1 id="board-title">Доска</h1></div>
+            <p id="board-description" class="muted"></p>
+          </div>
+          <div class="board-actions">
+            <button id="rename-board" class="secondary" type="button">Настройки</button>
+            <button id="delete-board" class="text-danger" type="button">Удалить доску</button>
+          </div>
+        </div>
+
+        <div class="members-line">
+          <div class="members-block">
+            <div class="members-avatars" id="member-avatars"></div>
+            <span id="member-label" class="member-label muted"></span>
+          </div>
+          <div id="member-management" class="member-management"></div>
+          <form id="add-member-form" class="add-member-form">
+            <input name="email" type="email" placeholder="Email участника" required aria-label="Email участника">
+            <button class="secondary compact" type="submit">Добавить участника</button>
+          </form>
+        </div>
+
+        <div class="board-section-heading">
+          <h2>Задачи</h2>
+          <span>Перемещайте задачи по мере выполнения</span>
+        </div>
+        <div id="columns" class="columns"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="board-dialog" class="modal" aria-labelledby="board-dialog-title">
+    <form id="board-form" class="modal-content">
+      <div class="modal-heading">
+        <div><p class="eyebrow">ДОСКА</p><h2 id="board-dialog-title">Новая доска</h2></div>
+        <button class="icon-button modal-close" type="button" data-close="board-dialog" aria-label="Закрыть">×</button>
+      </div>
+      <label>Название<input name="name" required maxlength="120" placeholder="Например, Разработка продукта"></label>
+      <label>Описание<textarea name="description" rows="3" maxlength="2000" placeholder="Для чего нужна эта доска"></textarea></label>
+      <div class="modal-actions"><button type="button" class="secondary" data-close="board-dialog">Отмена</button><button class="primary" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="card-dialog" class="modal card-modal" aria-labelledby="card-dialog-title">
+    <div class="modal-content card-dialog-content">
+      <form id="card-form" class="dialog-form">
+        <div class="modal-heading">
+          <div><p class="eyebrow">ЗАДАЧА</p><h2 id="card-dialog-title">Новая карточка</h2></div>
+          <button class="icon-button modal-close" type="button" data-close="card-dialog" aria-label="Закрыть окно">×</button>
+        </div>
+        <input type="hidden" name="card_id">
+        <label>Название<input name="title" required maxlength="200" placeholder="Что нужно сделать?"></label>
+        <label>Описание<textarea name="description" rows="4" maxlength="10000" placeholder="Добавьте детали, ссылки или критерии готовности"></textarea></label>
+        <div class="form-grid">
+          <label>Колонка<select name="column_id" id="card-column"></select></label>
+          <label>Исполнитель<select name="assignee_id" id="card-assignee"><option value="">Не назначен</option></select></label>
+        </div>
+        <label class="date-field">Срок выполнения<input name="due_date" type="date"></label>
+        <div class="modal-actions"><button id="delete-card-button" type="button" class="ghost-danger hidden" data-delete-card="">Удалить карточку</button><button type="button" class="secondary" data-close="card-dialog">Отмена</button><button class="primary" type="submit">Сохранить задачу</button></div>
+      </form>
+      <section id="comments-section" class="comments-section hidden" aria-labelledby="comments-title">
+        <div class="section-divider"></div>
+        <div class="comments-heading"><h3 id="comments-title">Обсуждение</h3><span>Комментарии к задаче</span></div>
+        <div id="comments-list" class="comments-list" aria-live="polite"></div>
+        <form id="comment-form" class="comment-form"><input name="content" placeholder="Написать комментарий…" required maxlength="5000" aria-label="Комментарий"><button class="primary compact" type="submit">Отправить</button></form>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js?v=3" defer></script>
+</body>
+</html>

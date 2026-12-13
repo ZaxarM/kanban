@@ -1,0 +1,13 @@
+services:
+  kanban:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-change-before-deploying}
+      DATABASE_URL: "sqlite:////data/kanban.db"
+    volumes:
+      - kanban_data:/data
+
+volumes:
+  kanban_data:
